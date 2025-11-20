@@ -1,0 +1,51 @@
+import customtkinter as ctk
+import random
+
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme("blue")
+
+root = ctk.CTk()
+root.geometry("600x400")
+root.title("4 рандомных столбца")
+
+frame = ctk.CTkFrame(root)
+frame.pack(pady=40)
+
+colors = ["#6A5D7B", "#3F4C6B", "#4C6663", "#7A5C61"] 
+
+progressbars = []
+labels = []
+values = [0, 0, 0, 0]
+targets = [random.randint(0, 100) for _ in range(4)]
+
+for i in range(4):
+    col_frame = ctk.CTkFrame(frame)
+    col_frame.grid(row=0, column=i, padx=20)
+
+    pb = ctk.CTkProgressBar(col_frame, orientation="vertical", width=50, height=200, fg_color="gray", progress_color=colors[i])
+    pb.pack()
+    pb.set(0)
+    progressbars.append(pb)
+
+    lbl = ctk.CTkLabel(col_frame, text="0 %", font=("Arial", 14))
+    lbl.pack(pady=10)
+    labels.append(lbl)
+
+def animate_fill():
+    global values, targets
+    for i in range(4):
+        if values[i] < targets[i]:
+            values[i] += 1
+        elif values[i] > targets[i]:
+            values[i] -= 1
+
+        progressbars[i].set(values[i] / 100)
+        labels[i].configure(text=f"{values[i]} %")
+
+        if values[i] == targets[i]:
+            targets[i] = random.randint(0, 100)
+
+    root.after(20, animate_fill)  
+
+animate_fill()
+root.mainloop()
