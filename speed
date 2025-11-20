@@ -1,0 +1,67 @@
+import customtkinter as ctk
+import random
+import math
+
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme("blue")
+
+root = ctk.CTk()
+root.geometry("800x500")
+root.title("4 спидометра сверху")
+
+frame = ctk.CTkFrame(root)
+frame.pack(pady=20)
+
+colors = ["#6A5D7B", "#3F4C6B", "#4C6663", "#7A5C61"]
+
+canvases = []
+needles = []
+labels = []
+values = [0, 0, 0, 0]
+targets = [random.randint(0, 100) for _ in range(4)]
+
+RADIUS = 70  # радиус стрелки
+
+for i in range(4):
+    col_frame = ctk.CTkFrame(frame)
+    col_frame.grid(row=0, column=i, padx=20)
+
+    canvas = ctk.CTkCanvas(col_frame, width=200, height=150, bg="black", highlightthickness=0)
+    canvas.pack()
+
+    # дуга сверху (от 0° до 180°)
+    canvas.create_arc(20, 20, 180, 180, start=0, extent=180, style="arc", outline=colors[i], width=4)
+
+    # стрелка (начальная линия)
+    needle = canvas.create_line(100, 100, 100, 30, width=3, fill=colors[i])
+    canvases.append(canvas)
+    needles.append(needle)
+
+    lbl = ctk.CTkLabel(col_frame, text="0 %", font=("Arial", 14))
+    lbl.pack(pady=10)
+    labels.append(lbl)
+
+def animate_fill():
+    global values, targets
+    for i in range(4):
+        if values[i] < targets[i]:
+            values[i] += 1
+        elif values[i] > targets[i]:
+            values[i] -= 1
+
+        # угол от 0° (слева) до 180° (справа)
+        angle = (values[i] * 180 / 100)
+        rad = math.radians(angle)
+        x = 100 + RADIUS * math.cos(rad)
+        y = 100 - RADIUS * math.sin(rad)  # минус, чтобы стрелка шла вверх
+
+        canvases[i].coords(needles[i], 100, 100, x, y)
+        labels[i].configure(text=f"{values[i]} %")
+
+        if values[i] == targets[i]:
+            targets[i] = random.randint(0, 100)
+
+    root.after(30, animate_fill)
+
+animate_fill()
+root.mainloop()
