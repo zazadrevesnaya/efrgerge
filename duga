@@ -1,0 +1,44 @@
+import customtkinter as ctk
+import random
+
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme("blue")
+
+root = ctk.CTk()
+root.geometry("200x200")
+root.title("Radial Progress")
+
+canvas = ctk.CTkCanvas(root, width=100, height=100, bg="black", highlightthickness=0)
+canvas.pack(pady=20)
+
+color = "#6A5D7B"
+
+current_value = 0
+target_value = random.randint(0, 100)
+
+percent_label = ctk.CTkLabel(root, text="0 %", font=("Arial", 14))
+percent_label.pack(pady=10)
+
+def draw_arc(value):
+    canvas.delete("arc")
+    # extent = угол заполнения (360° = полный круг)
+    canvas.create_arc(10, 10, 90, 90, start=90, extent=-value*3.6,
+                      style="arc", outline=color, width=5, tags="arc")
+
+def animate_fill():
+    global current_value, target_value
+    if current_value < target_value:
+        current_value += 1
+    elif current_value > target_value:
+        current_value -= 1
+
+    draw_arc(current_value)
+    percent_label.configure(text=f"{current_value} %")
+
+    if current_value == target_value:
+        target_value = random.randint(0, 100)
+
+    root.after(30, animate_fill)
+
+animate_fill()
+root.mainloop()
